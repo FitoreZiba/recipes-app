@@ -1,4 +1,4 @@
-class Recepies {
+class Recipes {
   final String id;
   final String name;
   final String thumbnail;
@@ -8,7 +8,7 @@ class Recepies {
 
 
   
-   Recepies.fromJson(Map<String, dynamic> data)
+   Recipes.fromJson(Map<String, dynamic> data)
   : id=data["idMeal"],
     name=data["strMeal"],
     instructions=data["strInstructions"],

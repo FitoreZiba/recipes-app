@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/category.dart';
 import '../models/meal.dart';
-import '../models/recepies.dart';
+import '../models/recipes.dart';
 
 
 
@@ -60,24 +60,24 @@ class ApiService {
     }
   }
 
-  Future<Recepies> getRecepie(String id) async {
+  Future<Recipes> getRecepie(String id) async {
     final response =
         await http.get(Uri.parse("$baseUrl/lookup.php?i=$id"));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return Recepies.fromJson(data["meals"][0]);
+      return Recipes.fromJson(data["meals"][0]);
     } else {
       throw Exception("Failed to load meal details");
     }
   }
 
-   Future<Recepies> getRandomMeal() async {
+   Future<Recipes> getRandomMeal() async {
     final response = await http.get(Uri.parse("$baseUrl/random.php"));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return Recepies.fromJson(data["meals"][0]);
+      return Recipes.fromJson(data["meals"][0]);
     } else {
       throw Exception("Failed to load random meal");
     }

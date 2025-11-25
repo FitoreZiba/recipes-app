@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
-import '../models/recepies.dart';
+import '../models/recipes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MealDetailScreen extends StatefulWidget {
@@ -13,7 +13,7 @@ class MealDetailScreen extends StatefulWidget {
 }
 
 class MealDetail extends State<MealDetailScreen> {
-  Recepies? recipe;
+  Recipes? recipe;
   bool loading = true;
 
   @override

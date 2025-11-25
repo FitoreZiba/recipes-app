@@ -4,7 +4,7 @@ class RecepieCard extends StatelessWidget {
   final String ingred;
   final String measure;
 
-  const RecepieCard({super.key, required this.ingred, required this.measure});
+  const RecepieCard.RecipeCard({super.key, required this.ingred, required this.measure});
 
   @override
   Widget build(BuildContext context) {
