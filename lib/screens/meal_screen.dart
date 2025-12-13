@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../models/meal.dart';
+import '../models/recipes.dart'; 
 import '../widgets/meal_card.dart';
 import 'meal_detail_screen.dart';
 
+
+Map<String, List<Recipes>> _categoryRecipesCache = {};
+
 class MealsByCategoryScreen extends StatefulWidget {
   final String categoryName;
+  final List<Recipes> initialRecipes; 
 
-  const MealsByCategoryScreen({super.key, required this.categoryName});
+  const MealsByCategoryScreen({super.key, required this.categoryName, required this.initialRecipes});
 
   @override
   State<MealsByCategoryScreen> createState() => MealsByCat();
@@ -15,48 +20,98 @@ class MealsByCategoryScreen extends StatefulWidget {
 
 class MealsByCat extends State<MealsByCategoryScreen> {
   List<Meal> meals = [];
-  List<Meal> filtered = [];
+  List<Recipes> recipes = []; 
+  List<Recipes> filtered = [];
   bool loading = true;
   String error = '';
 
   @override
   void initState() {
     super.initState();
-    loadMeals();
+    if (widget.initialRecipes.isNotEmpty) {
+      recipes = widget.initialRecipes;
+      filtered = widget.initialRecipes;
+      loading = false;
+    } else {
+      loadMeals();
+    }
   }
 
   Future<void> loadMeals() async {
+      if (_categoryRecipesCache.containsKey(widget.categoryName)) {
+      if (mounted) {
+        setState(() {
+          recipes = _categoryRecipesCache[widget.categoryName]!;
+          filtered = _categoryRecipesCache[widget.categoryName]!;
+          loading = false;
+        });
+      }
+      return;
+    }
     try {
-      setState(() {
-        loading = true;
-        error = '';
-      });
+      if (mounted) {
+        setState(() {
+          loading = true;
+          error = '';
+        });
+      }
+      
       meals = await ApiService().getMealsByCategory(widget.categoryName);
-      filtered = meals;
-      print("Loaded ${meals.length} meals for category: ${widget.categoryName}");
+      
+      
+      List<Recipes> tempRecipes = [];
+      for (var meal in meals) {
+        try {
+          
+          final recipe = await ApiService().getRecepie(meal.idMeal);
+          tempRecipes.add(recipe);
+        } catch (e) {
+          print("Error loading recipe ${meal.idMeal}: $e");
+        }
+      }
+             _categoryRecipesCache[widget.categoryName] = tempRecipes;
+
+      if (mounted) {
+        setState(() {
+          recipes = tempRecipes;
+          filtered = tempRecipes;
+        });
+      }
+      
+      print("Loaded ${recipes.length} recipes for category: ${widget.categoryName}");
     } catch (e) {
-      setState(() {
-        error = e.toString();
-      });
+      if (mounted) {
+        setState(() {
+          error = e.toString();
+        });
+      }
       print("Error loading meals: $e");
     } finally {
-      setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
   void search(String query) async {
     if (query.isEmpty) {
-      setState(() => filtered = meals);
+      if (mounted) {
+        setState(() => filtered = recipes);
+      }
       return;
     }
 
     try {
-      List<Meal> results = await ApiService().searchMeals(query);
-      setState(() {
-        filtered = results
-            .where((m) => meals.any((x) => x.idMeal == m.idMeal))
-            .toList();
-      });
+      List<Meal> mealResults = await ApiService().searchMeals(query);
+      
+      
+      if (mounted) {
+        setState(() {
+          filtered = recipes
+              .where((recipe) => mealResults.any((meal) => meal.idMeal == recipe.id))
+              .toList();
+        });
+      }
     } catch (e) {
       print("Search error: $e");
     }
@@ -107,17 +162,27 @@ class MealsByCat extends State<MealsByCategoryScreen> {
                           ),
                           itemCount: filtered.length,
                           itemBuilder: (context, index) {
+                            final recipe = filtered[index];
                             return MealCard(
-                              meal: filtered[index],
+                              meal: meals.firstWhere((m) => m.idMeal == recipe.id, orElse: () => Meal(
+                                idMeal: recipe.id,
+                                categoryName: recipe.name,
+                                mealName: recipe.name,
+                                mealThumbnail: recipe.thumbnail,
+                              )),
                               onTap: () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => MealDetailScreen(
-                                      mealId: filtered[index].idMeal,
+                                      recipe: recipe, 
                                     ),
                                   ),
-                                );
+                                ).then((_) {
+                                  if (mounted) {
+                                    setState(() {});
+                                  }
+                                });
                               },
                             );
                           },

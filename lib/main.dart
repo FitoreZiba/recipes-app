@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:recepies_app/services/notification_service.dart';
 import 'screens/categories_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  
+_initializeNotificationsAsync();
+    
   runApp(const RecipesApp());
+}
+void _initializeNotificationsAsync() async {
+  try {
+    await NotificationService.initialize();
+  } catch (e) {
+    print('App started, but notification setup failed: $e');
+    print('App will work without notifications');
+  }
 }
 
 class RecipesApp extends StatelessWidget {

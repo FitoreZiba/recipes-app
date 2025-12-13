@@ -19,6 +19,13 @@ class Meal {
       categoryName=data["strCategory"] ?? "",
       mealThumbnail=data["strMealThumb"],
       mealName = data["strMeal"];
+
+  get id => idMeal;
+  get name => mealName;
+  get cName=>categoryName;
+  get thumbnail => mealThumbnail;
+
+
   
   Map<String, dynamic> toJson() => {
     "idMeal" : idMeal,
